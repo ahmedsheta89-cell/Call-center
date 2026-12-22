@@ -80,6 +80,7 @@ export interface Ticket {
   customerId: string;
   customerName: string;
   customerPhone?: string;
+  assignedAgentId?: string;
   assignedAgentName?: string;
   title: string;
   description: string;

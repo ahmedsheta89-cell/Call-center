@@ -130,7 +130,7 @@ export const OmnichannelInbox: React.FC<OmnichannelInboxProps> = ({
     setLoadingMessages(true);
     setCopilotSuggestion(null);
     setCurrentStatus(activeConv.status);
-    setAssignedAgent(activeConv.assignedToAgentId || 'usr-agent-01');
+    setAssignedAgent(activeConv.assignedAgentId || 'usr-agent-01');
 
     // Polling heartbeat for active viewer collision prevention
     const sendHeartbeat = async () => {

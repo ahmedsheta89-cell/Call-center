@@ -4,8 +4,8 @@
 > Local-First by Design, Cloud-Ready (PostgreSQL Drizzle + Firebase Firestore), Multi-Tenant, RBAC-Governed Modular Monolith.
 
 > [!IMPORTANT]
-> **تنبيه مزامنة وبناء محلي (آخر تحديث: 2026-12-22):**  
-> يتضمن هذا التحديث تعديلات في `package.json` و`server.ts` و`src/db/schema.ts` و`server/core/identity.ts` و`server/core/localAuth.ts` و`server/test/run-enterprise-audit.ts` و`README.md`.  
+> **تنبيه مزامنة وبناء محلي (آخر تحديث: 2026-12-22 — Strict TS + Modular Routes):**  
+> يتضمن هذا التحديث تفعيل `"strict": true` في `tsconfig.json`، وإضافة `@types/react` و`@types/react-dom`، وإصلاح أخطاء حقيقية في `OmnichannelInbox.tsx` و`TicketsManager.tsx` و`QACoachingView.tsx`، وتقسيم مسارات `ai` و`kb` و`wfm` إلى `server/api/routes/`.  
 > عند فتح الجهاز المحلي وسحب التحديث، يجب إعادة تثبيت الاعتماديات وإعادة البناء قبل التشغيل:
 > ```bash
 > git pull origin main && npm ci && npm run build
@@ -40,7 +40,9 @@
 ├── scripts/
 │   └── test_all_operations.ts   # Live HTTP E2E Operational Verification Runner (33 Assertions)
 ├── server/                      # Modular Monolith Backend
-│   ├── api/router.ts            # Versioned REST API (/api/v1/*), RBAC Guards & 22-Module Engine
+│   ├── api/
+│   │   ├── router.ts            # Master Versioned REST API (/api/v1/*), RBAC Guards & Async Error Boundary
+│   │   └── routes/              # Modular Route Registrars (ai.ts, kb.ts, wfm.ts)
 │   ├── core/
 │   │   ├── audit.ts             # SHA-256 Hash-Chained Immutable Audit Logger & Secret Redactor
 │   │   ├── events.ts            # Real-Time Server-Sent Events (SSE) EventBus

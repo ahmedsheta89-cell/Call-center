@@ -422,7 +422,7 @@ export const TicketsManager: React.FC<TicketsManagerProps> = ({
                     {/* Agent Assignment Selector */}
                     <td className="p-4">
                       <select
-                        value={t.assignedToAgentId || ''}
+                        value={t.assignedAgentId || ''}
                         onChange={(e) => {
                           const name = e.target.options[e.target.selectedIndex].text;
                           handleAssignChange(t.id, e.target.value, name);

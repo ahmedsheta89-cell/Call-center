@@ -180,7 +180,7 @@ export const QACoachingView: React.FC = () => {
                     <span>الهدف: {plan.targetMetric}</span>
                   </div>
                   <div className="text-[10px] text-slate-500">
-                    الاستحقاق: {new Date(plan.targetDate).toLocaleDateString('ar-SA')}
+                    الاستحقاق: {plan.targetDate ? new Date(plan.targetDate).toLocaleDateString('ar-SA') : 'غير محدد'}
                   </div>
                 </div>
 
@@ -200,7 +200,7 @@ export const QACoachingView: React.FC = () => {
 
                 <div className="pt-2 flex items-center justify-between border-t border-slate-800/80">
                   <span className="text-[10px] text-slate-500">
-                    {plan.recommendedActions.length} إجراءات تدريب موصى بها
+                    {(plan.recommendedActions?.length ?? 0)} إجراءات تدريب موصى بها
                   </span>
                   {!isCompleted ? (
                     <button
