@@ -4,8 +4,8 @@
 > Local-First by Design, Cloud-Ready (PostgreSQL Drizzle + Firebase Firestore), Multi-Tenant, RBAC-Governed Modular Monolith.
 
 > [!IMPORTANT]
-> **تنبيه مزامنة وبناء محلي (آخر تحديث: 2026-12-22 — Strict TS + 6 Modular Route Modules):**  
-> يتضمن هذا التحديث تفعيل `"strict": true` في `tsconfig.json`، وإضافة `@types/react` و`@types/react-dom`، وإصلاح أخطاء حقيقية في `OmnichannelInbox.tsx` و`TicketsManager.tsx` و`QACoachingView.tsx`، وتقسيم 6 وحدات مسارات (`ai`, `kb`, `wfm`, `operations`, `automation`, `recommendations`) إلى `server/api/routes/`.  
+> **تنبيه مزامنة وبناء محلي (آخر تحديث: 2026-12-22 — Strict TS + 9 Modular Route Modules):**  
+> يتضمن هذا التحديث تفعيل `"strict": true` في `tsconfig.json`، وإضافة `@types/react` و`@types/react-dom`، وإصلاح أخطاء حقيقية في `OmnichannelInbox.tsx` و`TicketsManager.tsx` و`QACoachingView.tsx`، وتقسيم **9 وحدات مسارات** (`customers`, `conversations`, `tickets`, `ai`, `kb`, `wfm`, `operations`, `automation`, `recommendations`) إلى `server/api/routes/`.  
 > عند فتح الجهاز المحلي وسحب التحديث، يجب إعادة تثبيت الاعتماديات وإعادة البناء قبل التشغيل:
 > ```bash
 > git pull origin main && npm ci && npm run build
@@ -42,7 +42,7 @@
 ├── server/                      # Modular Monolith Backend
 │   ├── api/
 │   │   ├── router.ts            # Master Versioned REST API (/api/v1/*), RBAC Guards & Async Error Boundary
-│   │   └── routes/              # Modular Route Registrars (ai, kb, wfm, operations, automation, recommendations)
+│   │   └── routes/              # Modular Route Registrars (customers, conversations, tickets, ai, kb, wfm, operations, automation, recommendations)
 │   ├── core/
 │   │   ├── audit.ts             # SHA-256 Hash-Chained Immutable Audit Logger & Secret Redactor
 │   │   ├── events.ts            # Real-Time Server-Sent Events (SSE) EventBus
