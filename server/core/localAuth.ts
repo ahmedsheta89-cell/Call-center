@@ -397,7 +397,7 @@ export function loadRateLimitStateFromDisk(dataDir: string): void {
         validBakHex
       ) {
         checkpoint = cpParsed;
-        latestKnownGeneration = Math.max(latestKnownGeneration, checkpoint.durableGeneration);
+        latestKnownGeneration = Math.max(latestKnownGeneration, cpParsed.durableGeneration);
       } else {
         currentStorageHealth = 'CORRUPTED_UNRECOVERABLE';
         lastStorageError = 'Durable rate-limit checkpoint failed schema or digest validation (partial/corrupted checkpoint). Halting authentication fail-secure.';
@@ -1121,7 +1121,7 @@ export function completeLocalOwnerBootstrap(
     role: 'Owner',
     isActive: true,
     mfaEnabled: false,
-    phoneNumber: cleanPhoneNumber,
+    phoneNumber: cleanPhoneNumber ?? undefined,
     createdAt: nowIso,
     updatedAt: nowIso,
   });
@@ -1287,7 +1287,7 @@ export function authenticateLocalOwner(
       role: 'Owner',
       isActive: true,
       mfaEnabled: false,
-      phoneNumber: record.phoneNumber ?? null,
+      phoneNumber: record.phoneNumber ?? undefined,
       createdAt: record.createdAt,
       updatedAt: new Date().toISOString(),
     };
@@ -1437,7 +1437,7 @@ export async function completeLocalOwnerBootstrapAsync(
     role: 'Owner',
     isActive: true,
     mfaEnabled: false,
-    phoneNumber: cleanPhoneNumber,
+    phoneNumber: cleanPhoneNumber ?? undefined,
     createdAt: nowIso,
     updatedAt: nowIso,
   });
@@ -1613,7 +1613,7 @@ export async function authenticateLocalOwnerAsync(
       role: 'Owner',
       isActive: true,
       mfaEnabled: false,
-      phoneNumber: record.phoneNumber ?? null,
+      phoneNumber: record.phoneNumber ?? undefined,
       createdAt: record.createdAt,
       updatedAt: new Date().toISOString(),
     };

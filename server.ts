@@ -112,7 +112,7 @@ const server = app.listen(PORT, HOST, () => {
 
 app.use(
   express.json({
-    limit: '10mb',
+    limit: '2mb',
     verify: (req: any, _res, buf) => {
       req.rawBody = buf;
     },
@@ -135,7 +135,13 @@ app.get('/api/health', async (_req, res) => {
       });
     }
   }
-    if (!isBootstrapReady || bootstrapFailed || isShuttingDown) return res.status(503).json({ status: bootstrapFailed ? "unhealthy" : "starting", code: bootstrapFailed ? "BOOTSTRAP_FAILED" : "BOOTSTRAP_NOT_READY" }); res.json({
+  if (!isBootstrapReady || bootstrapFailed || isShuttingDown) {
+    return res.status(503).json({
+      status: bootstrapFailed ? 'unhealthy' : 'starting',
+      code: bootstrapFailed ? 'BOOTSTRAP_FAILED' : 'BOOTSTRAP_NOT_READY',
+    });
+  }
+  res.json({
     status: 'healthy',
     system: 'AI Contact Center OS',
     version: '1.0.2-enterprise',
@@ -223,8 +229,12 @@ async function bootstrapModules() {
   } else {
     console.log("[Storage] Loaded live state from disk successfully.");
     ensureEgyptSpecialCustomer();
-    ensureAdminUser(); if (!db.saveToDisk()) throw new Error("[Storage] Final bootstrap persistence failed."); canFlushPersistence = true;
-} 
+    ensureAdminUser();
+    if (!db.saveToDisk()) {
+      throw new Error("[Storage] Final bootstrap persistence failed.");
+    }
+    canFlushPersistence = true;
+  }
   // 1.1. Initialize Local Owner Auth Engine & Reconcile Durable Idempotency
   initLocalOwnerAuth(path.dirname(durableDataPath.filePath));
   const idemReconcile = reconcileDurableIdempotencyOnStartup();
@@ -234,7 +244,7 @@ async function bootstrapModules() {
     throw new Error(`[Idempotency] Durable idempotency storage corrupted or untrusted: ${idemReconcile.error}`);
   }
 
-  // 2. ynamic PWA Binary Icon Serving
+  // 2. Dynamic PWA Binary Icon Serving
   ensurePwaIconsGenerated();
 
   const innerRouter = express.Router();
@@ -308,7 +318,10 @@ const routerReadyPromise = bootstrapModules().catch((err) => {
 app.use(async (req, res, next) => {
   try {
     const initializedRouter = await routerReadyPromise;
-    if (!initializedRouter || !isBootstrapReady || bootstrapFailed || isShuttingDown) return res.status(503).json({ status: "unhealthy", code: "BOOTSTRAP_FAILED" }); initializedRouter(req, res, next);
+    if (!initializedRouter || !isBootstrapReady || bootstrapFailed || isShuttingDown) {
+      return res.status(503).json({ status: 'unhealthy', code: 'BOOTSTRAP_FAILED' });
+    }
+    initializedRouter(req, res, next);
   } catch (err) {
     next(err);
   }

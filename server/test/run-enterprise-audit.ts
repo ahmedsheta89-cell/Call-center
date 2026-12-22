@@ -338,7 +338,7 @@ async function runComprehensiveEnterpriseAudit() {
 
       const postLegacySyncRes = await fetch(`${rootUrl}/api/users/sync`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...state.headers },
+        headers: { ...state.headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ uid: `uninvited-${state.label}`, email: `${state.label}@example.com`, name: 'Probe' }),
       });
       const postLegacySyncBody = await postLegacySyncRes.json();

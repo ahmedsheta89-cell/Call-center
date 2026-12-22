@@ -3,6 +3,14 @@
 > **Enterprise AI-Powered Omnichannel Customer Operations & Contact Center Operating System**  
 > Local-First by Design, Cloud-Ready (PostgreSQL Drizzle + Firebase Firestore), Multi-Tenant, RBAC-Governed Modular Monolith.
 
+> [!IMPORTANT]
+> **تنبيه مزامنة وبناء محلي (آخر تحديث: 2026-12-22):**  
+> يتضمن هذا التحديث تعديلات في `package.json` و`server.ts` و`src/db/schema.ts` و`server/core/identity.ts` و`server/core/localAuth.ts` و`server/test/run-enterprise-audit.ts` و`README.md`.  
+> عند فتح الجهاز المحلي وسحب التحديث، يجب إعادة تثبيت الاعتماديات وإعادة البناء قبل التشغيل:
+> ```bash
+> git pull origin main && npm ci && npm run build
+> ```
+
 ---
 
 ## 1. Vision & Core Architectural Axioms (الرؤية والمرتكزات المعمارية)
@@ -10,7 +18,7 @@
 1. **Modular Monolith (`server.ts` + `server/api/router.ts`)**: Single deployable unit with strict logical boundaries, Express 4 async error boundary, and request-scoped RBAC & Multi-Tenant isolation.
 2. **Dual-Layer Persistence & Schema Governance**:
    - **Runtime Operational Store (`server/db/store.ts`)**: 17 operational collections (16 Maps + `auditEvents` in backup) persisted to `/tmp/omniflow-data/db_state.json` to keep the Git working tree 100% clean.
-   - **PostgreSQL Drizzle ORM Schema (`src/db/schema.ts`)**: 6 normalized relational tables (`users`, `customers`, `tickets`, `conversations`, `call_sessions`, `audit_events` — 80 columns in code; 3 tables / 22 columns currently deployed in live Cloud SQL awaiting approved DDL migration).
+   - **PostgreSQL Drizzle ORM Schema (`src/db/schema.ts`)**: 6 normalized relational tables (`users`, `customers`, `tickets`, `conversations`, `call_sessions`, `audit_events` — 83 columns in code; 3 tables / 22 columns currently deployed in live Cloud SQL awaiting approved DDL migration).
    - **Firestore Blueprint & Security Rules (`firebase-blueprint.json`, `firestore.rules`, `DRAFT_firestore.rules`)**: 5 entities across 6 collection paths, verified by `server/test/firestore-rules-audit.ts` (12/12 Dirty Dozen payloads blocked).
 3. **Governed AI & PII Redaction (`server/modules/ai/gateway.ts`)**: Automatic scrubbing of credit card numbers (`[REDACTED_CARD]`), national IDs (`[REDACTED_NATIONAL_ID]`), and OTPs (`[REDACTED_OTP]`) prior to LLM routing.
 4. **Cryptographic Immutable Audit Trail (`server/core/audit.ts`)**: Every sensitive mutation is frozen via `Object.freeze`, scrubbed of secrets/tokens, and linked via a tamper-evident SHA-256 hash chain (`prevHash` -> `integrityHash`).
@@ -46,7 +54,7 @@
 │       ├── firestore-rules-audit.ts # Firestore Dirty Dozen (12/12) Red Team & Structural Verifier
 │       └── run-enterprise-audit.ts  # Independent Schema, Security, RBAC, PII, Firestore & Load Test Runner
 ├── src/                         # Frontend Application (React 19 + TypeScript + Tailwind CSS 4)
-│   ├── components/              # 29 High-Density Enterprise UI Views & Modals
+│   ├── components/              # 34 High-Density Enterprise UI Views & Modals
 │   ├── db/                      # Drizzle ORM PostgreSQL Schema (schema.ts) & Config
 │   ├── lib/                     # Firebase SDK, Firestore Service (handleFirestoreError), PWA Hook & OAuth
 │   └── App.tsx                  # Main 22-Module Workspace Layout
@@ -68,7 +76,7 @@ npm run dev
 # 2. Run strict TypeScript check (Zero errors)
 npm run lint
 
-# 3. Build production client & server bundle (dist/ + dist/server.cjs)
+# 3. Build production client & server bundle (dist/ + dist-server/server.cjs)
 npm run build
 
 # 4. Run Independent Enterprise Security, RBAC, Tenant Isolation, PII & 22-Module Audit

@@ -33,7 +33,7 @@ export interface VerifiedActorContext {
   baseRole: string;
   name: string;
   email: string;
-  phoneNumber: string;
+  phoneNumber: string | null;
   csrfToken: string;
   authenticated: boolean;
   authMethod: 'session_token' | 'session_cookie' | 'firebase_id_token';

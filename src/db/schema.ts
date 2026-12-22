@@ -42,8 +42,9 @@ export const customers = pgTable('customers', {
 // 3. Tickets & SLA Engine table
 export const tickets = pgTable('tickets', {
   id: text('id').primaryKey(),
+  organizationId: text('organization_id').notNull(),
   ticketNumber: integer('ticket_number').default(2001).notNull(),
-  customerId: text('customer_id'),
+  customerId: text('customer_id').references(() => customers.id, { onDelete: 'set null' }),
   customerName: text('customer_name'),
   customerPhone: text('customer_phone'),
   title: text('title').notNull(),
@@ -63,7 +64,8 @@ export const tickets = pgTable('tickets', {
 // 4. Omnichannel Conversations table
 export const conversations = pgTable('conversations', {
   id: text('id').primaryKey(),
-  customerId: text('customer_id'),
+  organizationId: text('organization_id').notNull(),
+  customerId: text('customer_id').references(() => customers.id, { onDelete: 'set null' }),
   channel: text('channel').notNull(),
   customerName: text('customer_name'),
   customerPhone: text('customer_phone'),
@@ -83,7 +85,8 @@ export const conversations = pgTable('conversations', {
 // 5. Voice & WebRTC Call Sessions table
 export const callSessions = pgTable('call_sessions', {
   id: text('id').primaryKey(),
-  customerId: text('customer_id'),
+  organizationId: text('organization_id').notNull(),
+  customerId: text('customer_id').references(() => customers.id, { onDelete: 'set null' }),
   customerName: text('customer_name'),
   agentId: text('agent_id'),
   direction: text('direction').default('inbound').notNull(),
