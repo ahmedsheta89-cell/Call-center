@@ -24,6 +24,8 @@ import {
   Check,
   Key,
   RefreshCw,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 interface ChannelIntegration {
@@ -49,6 +51,113 @@ interface WhatsAppTemplate {
   variables: string[];
 }
 
+interface ChannelSetupGuide {
+  title: string;
+  swapTip: string;
+  steps: string[];
+  webhookPath?: string;
+}
+
+const FIELD_LABELS_AR: Record<string, { label: string; placeholder: string }> = {
+  phoneNumberId: { label: 'معرّف رقم الواتساب (Phone Number ID)', placeholder: 'مثال: 109283746501928' },
+  wabaId: { label: 'معرّف حساب واتساب للأعمال (WABA ID)', placeholder: 'مثال: 204819283746501' },
+  displayPhoneNumber: { label: 'رقم العرض الظاهر للعملاء', placeholder: 'مثال: +2010XXXXXXXX' },
+  accessToken: { label: 'مفتاح الوصول (Access Token)', placeholder: 'EAAGm0PX4ZCps...' },
+  verifyToken: { label: 'رمز التحقق من الـ Webhook (Verify Token)', placeholder: 'مثال: my_verify_token_2026' },
+  appSecret: { label: 'المفتاح السري للتطبيق (App Secret)', placeholder: 'للتأكد من توقيع Meta HMAC' },
+  webhookSecret: { label: 'كلمة سر توقيع الـ Webhook (Webhook Secret)', placeholder: 'مفتاح سري عشوائي' },
+  pageId: { label: 'معرّف صفحة فيسبوك / ماسنجر (Page ID)', placeholder: 'مثال: 100293847561029' },
+  botToken: { label: 'توكن بوت تليجرام (Bot Token)', placeholder: 'مثال: 123456:ABC-DEF1234...' },
+  apiToken: { label: 'مفتاح API للمزود (API Token)', placeholder: 'ألصق مفتاح المزود هنا' },
+  senderName: { label: 'اسم المرسل المعتمد (Sender Name)', placeholder: 'مثال: OmniFlow' },
+  defaultCallerId: { label: 'الرقم الذي يظهر عند الاتصال (Caller ID)', placeholder: 'مثال: +20220000000' },
+  sipServerUri: { label: 'عنوان خادم الاتصالات (SIP Server URI)', placeholder: 'مثال: sip.provider.com:5060' },
+  sipUsername: { label: 'اسم مستخدم SIP (SIP Username)', placeholder: 'يُحصل عليه من مزود الاتصالات' },
+  sipPassword: { label: 'كلمة مرور SIP (SIP Password)', placeholder: 'كلمة مرور الخط الصوتي' },
+  smtpHost: { label: 'خادم البريد الصادر (SMTP Host)', placeholder: 'مثال: smtp.gmail.com' },
+  smtpPort: { label: 'منفذ البريد (SMTP Port)', placeholder: 'مثال: 587' },
+  smtpUser: { label: 'بريد الإرسال (SMTP User)', placeholder: 'example@domain.com' },
+  smtpPassword: { label: 'كلمة مرور التطبيق للبريد (SMTP Password)', placeholder: 'App Password' },
+};
+
+const CHANNEL_SETUP_GUIDES: Record<string, ChannelSetupGuide> = {
+  whatsapp: {
+    title: 'معالج ربط واتساب السحابي (Meta WhatsApp Cloud API)',
+    swapTip: 'لتغيير رقم الواتساب في أي وقت: استبدل فقط Phone Number ID وAccess Token ثم اضغط «حفظ واختبار الاتصال».',
+    steps: [
+      'افتح developers.facebook.com ← أنشئ تطبيقاً تجارياً ← أضف منتج WhatsApp.',
+      'انسخ Phone Number ID وAccess Token وألصقهما في الحقول بالأسفل.',
+      'ضع رابط الـ Webhook الظاهر أدناه داخل إعدادات Meta مع نفس رمز التحقق (Verify Token).',
+    ],
+    webhookPath: '/api/v1/integrations/whatsapp/webhook',
+  },
+  messenger: {
+    title: 'معالج ربط فيسبوك ماسنجر (Facebook Messenger)',
+    swapTip: 'لتغيير صفحة فيسبوك في أي وقت: بدّل Page ID وAccess Token الخاص بالصفحة الجديدة ثم اضغط «حفظ واختبار».',
+    steps: [
+      'افتح developers.facebook.com ← أنشئ أو افتح تطبيقك ← فعّل Messenger.',
+      'اختر صفحة فيسبوك المطلوبة وأنشئ Page Access Token وألصقه بالأسفل.',
+      'اربط رابط الـ Webhook أدناه مع رمز التحقق (Verify Token) لبدء استقبال رسائل الصفحة.',
+    ],
+    webhookPath: '/api/v1/integrations/messenger/webhook',
+  },
+  telegram: {
+    title: 'معالج ربط بوت تليجرام (Telegram Bot API)',
+    swapTip: 'أسهل قناة للربط الفوري: لتبديل البوت، أدخل Bot Token جديد من @BotFather ثم اضغط «حفظ واختبار».',
+    steps: [
+      'افتح تليجرام وابحث عن @BotFather ثم أرسل /newbot.',
+      'انسخ الـ Bot Token الذي سيعطيه لك وألصقه في الحقل بالأسفل.',
+      'أضف webhookSecret واضغط «حفظ واختبار الاتصال» لتأكيد صلاحية التوكن.',
+    ],
+    webhookPath: '/api/v1/integrations/telegram/webhook',
+  },
+  voice: {
+    title: 'معالج ربط الاتصالات الصوتية (SIP / مزود اتصالات سحابي)',
+    swapTip: 'بعد ربط مزود الاتصالات (مثل Twilio أو CEQUENS أو PBX محلي)، يمكنك تغيير رقم العرض defaultCallerId في أي وقت.',
+    steps: [
+      'اشترك لدى مزود اتصالات سحابي (VoIP / SIP Trunk) أو استخدم سنترال Asterisk/PBX داخلي.',
+      'أدخل sipServerUri وsipUsername وsipPassword وwebhookSecret من لوحة تحكم المزود.',
+      'ملاحظة شفافة: التسجيل (SIP REGISTER) متاح، أما المكالمات الحية الصادرة (INVITE/RTP) فتعمل حالياً في وضع SIMULATED فقط وتُرفض حياً بـ HTTP 501 حتى توصيل بوابة وسائط.',
+    ],
+    webhookPath: '/api/v1/webhooks/sip/call-confirm',
+  },
+  email: {
+    title: 'معالج ربط البريد الإلكتروني (Email SMTP / TLS)',
+    swapTip: 'لتغيير بريد الدعم: حدّث smtpUser وsmtpPassword فقط واضغط «حفظ واختبار».',
+    steps: [
+      'فعّل «كلمة مرور التطبيقات (App Password)» في حساب البريد (مثل Gmail أو Workspace).',
+      'أدخل smtpHost (مثل smtp.gmail.com) وsmtpPort (587) والبريد وكلمة المرور.',
+      'اضغط «حفظ واختبار الاتصال» للتحقق من نجاح اتصال TLS وAUTH.',
+    ],
+  },
+  sms: {
+    title: 'معالج ربط رسائل SMS (CEQUENS Egypt)',
+    swapTip: 'لتبديل اسم المرسل أو الحساب: عدّل senderName وapiToken واضغط «حفظ واختبار».',
+    steps: [
+      'افتح لوحة تحكم CEQUENS وانسخ API Token واسم المرسل المعتمد (Sender Name).',
+      'ألصق البيانات بالأسفل ثم اضبط رابط الـ Webhook لاستقبال تقارير التسليم والردود.',
+    ],
+    webhookPath: '/api/v1/integrations/cequens/webhook',
+  },
+  cequens: {
+    title: 'معالج ربط رسائل SMS (CEQUENS Egypt)',
+    swapTip: 'لتبديل اسم المرسل أو الحساب: عدّل senderName وapiToken واضغط «حفظ واختبار».',
+    steps: [
+      'افتح لوحة تحكم CEQUENS وانسخ API Token واسم المرسل المعتمد (Sender Name).',
+      'ألصق البيانات بالأسفل ثم اضبط رابط الـ Webhook لاستقبال تقارير التسليم والردود.',
+    ],
+    webhookPath: '/api/v1/integrations/cequens/webhook',
+  },
+  webchat: {
+    title: 'إعدادات الدردشة المباشرة للموقع (WebChat المحلي — مجاني 100%)',
+    swapTip: 'يعمل مباشرةً بدون أي مفاتيح خارجية أو تكلفة.',
+    steps: [
+      'هذه القناة مفعّلة محلياً عبر الخادم ولا تحتاج بيانات اعتماد خارجية.',
+      'يمكنك تجربتها فوراً من «محاكي استقبال الرسائل» بالأسفل.',
+    ],
+  },
+};
+
 export const ChannelIntegrationsView: React.FC = () => {
   const [channels, setChannels] = useState<ChannelIntegration[]>([]);
   const [templates, setTemplates] = useState<WhatsAppTemplate[]>([]);
@@ -59,6 +168,8 @@ export const ChannelIntegrationsView: React.FC = () => {
   const [configForm, setConfigForm] = useState<Record<string, string>>({});
   const [savingConfig, setSavingConfig] = useState(false);
   const [configFeedback, setConfigFeedback] = useState<string | null>(null);
+  const [showSecretFields, setShowSecretFields] = useState<Record<string, boolean>>({});
+  const [configTestResult, setConfigTestResult] = useState<any | null>(null);
 
   // Live Connection Testing State
   const [testingChannelId, setTestingChannelId] = useState<string | null>(null);
@@ -99,6 +210,8 @@ export const ChannelIntegrationsView: React.FC = () => {
   const handleOpenConfig = (channel: ChannelIntegration) => {
     setConfigChannel(channel);
     setConfigFeedback(null);
+    setConfigTestResult(null);
+    setShowSecretFields({});
     const initial: Record<string, string> = {};
     Object.entries(channel.accountInfo || {}).forEach(([k, v]) => {
       if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
@@ -108,11 +221,12 @@ export const ChannelIntegrationsView: React.FC = () => {
     setConfigForm(initial);
   };
 
-  const handleSaveConfig = async (e: React.FormEvent) => {
+  const handleSaveConfig = async (e: React.FormEvent, testAfterSave = false) => {
     e.preventDefault();
     if (!configChannel) return;
     setSavingConfig(true);
     setConfigFeedback(null);
+    setConfigTestResult(null);
 
     try {
       const res = await fetch(`/api/v1/integrations/channels/${configChannel.id}/config`, {
@@ -124,10 +238,27 @@ export const ChannelIntegrationsView: React.FC = () => {
       if (d.success) {
         setConfigFeedback('تم حفظ بيانات الاعتماد والربط بنجاح!');
         fetchChannels();
-        setTimeout(() => {
-          setConfigChannel(null);
-          setConfigFeedback(null);
-        }, 1200);
+        if (testAfterSave) {
+          const testRes = await fetch(`/api/v1/integrations/channels/${configChannel.id}/test-connection`, {
+            method: 'POST',
+          });
+          const testJson = await testRes.json();
+          if (testJson.success) {
+            setConfigTestResult(testJson.data);
+            setConnectionTestResults((prev) => ({
+              ...prev,
+              [configChannel.id]: testJson.data,
+            }));
+            fetchChannels();
+          }
+        } else {
+          setTimeout(() => {
+            setConfigChannel(null);
+            setConfigFeedback(null);
+          }, 1200);
+        }
+      } else {
+        setConfigFeedback(`تعذر الحفظ: ${d.error?.message || 'تحقق من البيانات المدخلة'}`);
       }
     } catch {
       setConfigFeedback('حدث خطأ أثناء حفظ الإعدادات');
@@ -628,107 +759,181 @@ export const ChannelIntegrationsView: React.FC = () => {
         </div>
       )}
 
-      {/* 6. Channel Configuration & Credentials Modal */}
-      {configChannel && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
-                  <Key className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">إعدادات وبيانات اعتماد {configChannel.name}</h3>
-                  <span className="text-[11px] text-slate-400 font-mono">
-                    القناة: {configChannel.type.toUpperCase()} • {configChannel.badge}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setConfigChannel(null)}
-                className="text-slate-400 hover:text-white text-xs p-1 rounded-lg hover:bg-slate-800"
-              >
-                ✕
-              </button>
-            </div>
+      {/* 6. Channel Configuration & Guided Arabic Setup Wizard Modal */}
+      {configChannel && (() => {
+        const guide = CHANNEL_SETUP_GUIDES[configChannel.type] || {
+          title: `معالج إعداد قناة ${configChannel.name}`,
+          swapTip: 'يمكنك تحديث البيانات في أي وقت ثم الضغط على «حفظ واختبار الاتصال».',
+          steps: ['أدخل بيانات الاعتماد من لوحة تحكم المزود.', 'اضغط «حفظ واختبار الاتصال» للتحقق من الحالة.'],
+        };
+        const modalWebhookUrl = guide.webhookPath || configChannel.metrics?.webhookUrl;
 
-            <form onSubmit={handleSaveConfig} className="space-y-3.5">
-              <div className="p-3 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 text-xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-indigo-300">رقم مدير النظام المعتمد للاختبارات الحية:</span>
-                  <span className="font-mono bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded text-[11px] font-bold">
-                    01018108979 (+201018108979)
-                  </span>
-                </div>
-                {configChannel.type === 'whatsapp' && (
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    💡 <strong>طريقة التفعيل الحقيقي لـ Meta WhatsApp Cloud API:</strong>
-                    <br />
-                    1. سجّل الدخول إلى <strong>developers.facebook.com</strong> وأنشئ تطبيقا تجارياً من نوع WhatsApp.
-                    <br />
-                    2. انسخ <strong>Phone Number ID</strong> و <strong>Access Token</strong> والصقهما بالأسفل.
-                    <br />
-                    3. ضع رابط الـ Webhook: <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">/api/v1/integrations/whatsapp/webhook</code> مع رمز التحقق: <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">madar_verify_token_2026</code>.
-                  </p>
-                )}
-                {configChannel.type === 'voice' && (
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
-                    💡 <strong>إعدادات بوابة SIP (تسجيل REGISTER فقط حالياً):</strong>
-                    <br />
-                    أدخل <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">sipServerUri</code> و <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">sipUsername</code> و <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">sipPassword</code> و <code className="bg-slate-900 px-1 py-0.5 rounded text-emerald-300">webhookSecret</code>. ملاحظة: إجراء المكالمات الحية (SIP INVITE/RTP) غير مفعل بعد (NOT_IMPLEMENTED) والمكالمات المحلية تعمل في وضع SIMULATED فقط.
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-3 max-h-[50vh] overflow-y-auto px-1 py-1">
-                {Object.keys(configForm).map((fieldKey) => (
-                  <div key={fieldKey}>
-                    <label className="text-xs font-mono font-medium text-slate-300 block mb-1">
-                      {fieldKey}
-                    </label>
-                    <input
-                      type={fieldKey.toLowerCase().includes('token') || fieldKey.toLowerCase().includes('secret') ? 'password' : 'text'}
-                      value={configForm[fieldKey] || ''}
-                      onChange={(e) =>
-                        setConfigForm({
-                          ...configForm,
-                          [fieldKey]: e.target.value,
-                        })
-                      }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
-                    />
+        return (
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-xl p-6 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
+                    <Key className="w-4 h-4" />
                   </div>
-                ))}
-              </div>
-
-              {configFeedback && (
-                <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs border border-emerald-500/30 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>{configFeedback}</span>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{guide.title}</h3>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      {configChannel.name} • {configChannel.type.toUpperCase()} • {configChannel.badge}
+                    </span>
+                  </div>
                 </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
                 <button
                   type="button"
                   onClick={() => setConfigChannel(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition"
+                  className="text-slate-400 hover:text-white text-xs p-1 rounded-lg hover:bg-slate-800"
                 >
-                  إلغاء
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingConfig}
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-50"
-                >
-                  <Key className="w-3.5 h-3.5" />
-                  <span>{savingConfig ? 'جارٍ الحفظ والتحقق...' : 'حفظ الاعتمادات'}</span>
+                  ✕
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={(e) => handleSaveConfig(e, false)} className="space-y-3.5">
+                {/* Step-by-Step Guided Setup Card */}
+                <div className="p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-500/30 text-xs space-y-2.5">
+                  <div className="font-bold text-indigo-300 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>خطوات الربط السريع (سهلة وواضحة):</span>
+                  </div>
+                  <ol className="list-decimal list-inside space-y-1 text-[11px] text-slate-200 leading-relaxed">
+                    {guide.steps.map((step, i) => (
+                      <li key={i}>{step}</li>
+                    ))}
+                  </ol>
+                  <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-2.5 py-1.5">
+                    🔄 {guide.swapTip}
+                  </p>
+                  {modalWebhookUrl && (
+                    <div className="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] text-slate-400 block">رابط الـ Webhook (للنسخ داخل منصة المزود):</span>
+                        <code className="text-[11px] text-emerald-300 font-mono truncate block">
+                          {`${window.location.origin}${modalWebhookUrl}`}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyWebhook(configChannel.id, modalWebhookUrl)}
+                        className="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] flex items-center gap-1 transition"
+                      >
+                        {copiedWebhookId === configChannel.id ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-400" />
+                            <span>تم النسخ</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>نسخ</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Friendly Arabic Fields */}
+                <div className="space-y-3 max-h-[40vh] overflow-y-auto px-1 py-1">
+                  {Object.keys(configForm).map((fieldKey) => {
+                    const meta = FIELD_LABELS_AR[fieldKey];
+                    const isSecret = /token|secret|password|apikey|api_key/i.test(fieldKey);
+                    const isVisible = !!showSecretFields[fieldKey];
+                    return (
+                      <div key={fieldKey}>
+                        <label className="text-xs font-medium text-slate-200 flex items-center justify-between mb-1">
+                          <span>{meta ? meta.label : fieldKey}</span>
+                          {meta && <span className="text-[10px] font-mono text-slate-500">{fieldKey}</span>}
+                        </label>
+                        <div className="relative">
+                          <input
+                            type={isSecret && !isVisible ? 'password' : 'text'}
+                            placeholder={meta?.placeholder || fieldKey}
+                            value={configForm[fieldKey] || ''}
+                            onChange={(e) =>
+                              setConfigForm({
+                                ...configForm,
+                                [fieldKey]: e.target.value,
+                              })
+                            }
+                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500 font-mono pl-9"
+                          />
+                          {isSecret && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setShowSecretFields((prev) => ({
+                                  ...prev,
+                                  [fieldKey]: !prev[fieldKey],
+                                }))
+                              }
+                              aria-label={isVisible ? 'إخفاء القيمة' : 'إظهار القيمة'}
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                            >
+                              {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {configFeedback && (
+                  <div className="p-3 rounded-xl bg-emerald-500/15 text-emerald-300 text-xs border border-emerald-500/30 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{configFeedback}</span>
+                  </div>
+                )}
+
+                {configTestResult && (
+                  <div className="p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-200">نتيجة اختبار الاتصال:</span>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                        {configTestResult.adapterState || configTestResult.status || 'UNKNOWN'}
+                      </span>
+                    </div>
+                    {configTestResult.message && (
+                      <p className="text-[11px] text-slate-400">{configTestResult.message}</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setConfigChannel(null)}
+                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingConfig}
+                    className="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50"
+                  >
+                    <Key className="w-3.5 h-3.5" />
+                    <span>{savingConfig ? 'جارٍ الحفظ...' : 'حفظ فقط'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingConfig}
+                    onClick={(e) => handleSaveConfig(e, true)}
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${savingConfig ? 'animate-spin' : ''}`} />
+                    <span>{savingConfig ? 'جارٍ الحفظ والاختبار...' : 'حفظ واختبار الاتصال فوراً'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 5. Egypt Integration Truthfulness Matrix */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" data-testid="egypt-integration-matrix">
